@@ -191,3 +191,42 @@ header { position: sticky; top: 0; z-index: 40; padding: 18px 0 10px; background
 }
 
 /* ############################ end common.css ############################ */
+
+/* ############################
+   Ready status button and diagnostics panel
+   ############################ */
+.status-pill { min-width: 84px; }
+.status-pill.status-ready { color: var(--primary-deep); }
+.status-pill.status-issues { color: #8a2033; border-color: rgba(210,55,76,.28); background: #fffafa; }
+.status-pill.status-loading { color: var(--muted); }
+.status-pill.status-issues .status-dot { background: #d2374c; box-shadow: 0 0 0 4px rgba(210,55,76,.12); animation: none; }
+.status-pill.status-loading .status-dot { background: var(--warning); box-shadow: 0 0 0 4px rgba(182,126,56,.12); }
+.ready-status-dialog { width: min(720px, calc(100vw - 2rem)); max-height: 82vh; display:flex; flex-direction:column; overflow:hidden; background:#fff; border:1px solid var(--line); border-radius:20px; box-shadow:0 24px 70px rgba(15,20,28,.28); }
+.ready-status-header { display:flex; align-items:center; justify-content:space-between; padding:1.1rem 1.25rem; border-bottom:1px solid var(--line); }
+.ready-status-header h2 { margin-top:.1rem; font-size:1.22rem; }
+.ready-status-close { width:38px; height:38px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink-soft); cursor:pointer; font-size:1.35rem; }
+.ready-status-checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; padding:1rem 1.25rem; }
+.ready-status-check { display:flex; align-items:flex-start; gap:.65rem; min-height:74px; padding:.8rem; border:1px solid var(--line); border-radius:13px; background:var(--panel-soft); }
+.ready-status-check.ok { border-color:rgba(47,125,74,.18); }
+.ready-status-check.error { border-color:rgba(210,55,76,.22); background:#fff8f8; }
+.ready-status-icon { flex:0 0 24px; width:24px; height:24px; display:grid; place-items:center; border-radius:50%; background:rgba(47,125,74,.12); color:var(--success); font-weight:900; }
+.ready-status-check.error .ready-status-icon { background:rgba(210,55,76,.12); color:#d2374c; }
+.ready-status-check div { display:flex; flex-direction:column; min-width:0; }
+.ready-status-check div strong { font-size:.86rem; }
+.ready-status-check div span { color:var(--muted); font-size:.76rem; line-height:1.35; overflow-wrap:anywhere; }
+.ready-access-log-link { margin-top:.32rem; color:var(--primary-deep); font-size:.76rem; font-weight:800; text-decoration:none; }
+.ready-access-log-link:hover { text-decoration:underline; }
+.ready-status-loading { grid-column:1/-1; color:var(--muted); text-align:center; padding:.7rem; }
+.ready-log-header { display:flex; align-items:center; justify-content:space-between; margin:0 1.25rem; padding:.65rem 0; border-top:1px solid var(--line); }
+.ready-status-log { overflow-y:auto; max-height:230px; padding:0 1.25rem 1.25rem; }
+.ready-log-entry { display:grid; grid-template-columns:145px 58px 125px minmax(0,1fr); gap:.5rem; align-items:start; padding:.5rem 0; border-bottom:1px solid rgba(31,52,35,.07); font-size:.76rem; }
+.ready-log-entry time, .ready-log-entry > span:last-child { color:var(--muted); }
+.ready-log-level { text-transform:uppercase; font-weight:800; color:var(--primary-deep); }
+.ready-log-entry.error .ready-log-level { color:#d2374c; }
+.ready-log-entry.warning .ready-log-level { color:var(--warning); }
+@media (max-width:680px) {
+    .ready-status-checks { grid-template-columns:1fr; }
+    .ready-status-dialog { max-height:90vh; }
+    .ready-log-entry { grid-template-columns:1fr 55px; }
+    .ready-log-entry time { grid-column:1/-1; }
+}

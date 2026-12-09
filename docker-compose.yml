@@ -207,6 +207,28 @@ services:
     networks:
       - paperless-network
 
+  batch:
+    build:
+      context: .
+      dockerfile: Dockerfile.batch
+    environment:
+      BATCH_CONNECTION_STRING: Host=postgres;Port=5432;Database=paperless;Username=paperless;Password=paperless
+      BATCH_INPUT_FOLDER: /app/batch/input
+      BATCH_ARCHIVE_FOLDER: /app/batch/archive
+      BATCH_FILENAME_PATTERN: access-log-*.xml
+      BATCH_XSD_PATH: /app/batch/access-logs.xsd
+      BATCH_SCHEDULE_TIME: "01:00"
+      BATCH_RUN_ON_STARTUP: "true"
+      BATCH_ARCHIVE_REMOVE_SOURCE: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./batch/input:/app/batch/input
+      - ./batch/archive:/app/batch/archive
+    networks:
+      - paperless-network
+
   ui:
     build:
       context: .

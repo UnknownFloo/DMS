@@ -138,3 +138,78 @@ The Compose file uses development-only defaults:
 - Silo: `paperless` / `paperless-secret-key`
 
 Do not reuse these credentials outside a local development environment. No AWS account or AWS service is required; Silo provides the S3-compatible storage endpoint locally.
+
+## Sprint 6: Scheduled access-log XML batch and integration test
+
+The `batch` application is a standalone .NET scheduled service. It reads XML files from the host folder `batch/input` (mounted at `/app/batch/input`), stores valid entries in PostgreSQL, and moves processed files to the host folder `batch/archive`. External systems can drop matching XML files into `batch/input`. The executable end-to-end check is `scripts/integration-test-batch.sh`.
+
+### XML format
+
+The XML schema is `batch/access-logs.xsd`. External systems provide one or more `<entry>` elements. A neutral demonstration file is stored at `batch/access-log-sample.xml` and copied to `batch/input/access-log-sample.xml` during the integration test:
+
+| Element | Required | Purpose |
+| --- | --- | --- |
+| `sourceSystem` | Yes | Identifies the external producer |
+| `timestampUtc` | Yes | UTC ISO timestamp |
+| `user` | Yes | Real user or service account |
+| `action` | Yes | Recorded action |
+| `resource` | Yes | Target resource |
+| `statusCode` | Yes | HTTP status between 100 and 599 |
+| `ipAddress` | No | Optional source address |
+
+Batch configuration environment variables:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `BATCH_CONNECTION_STRING` | local PostgreSQL connection | PostgreSQL database |
+| `BATCH_INPUT_FOLDER` | `/app/batch/input` | Directory containing input XML |
+| `BATCH_ARCHIVE_FOLDER` | `/app/batch/archive` | Directory for processed files |
+| `BATCH_FILENAME_PATTERN` | `access-log-*.xml` | Configurable filename pattern |
+| `BATCH_XSD_PATH` | `/app/batch/access-logs.xsd` | XML schema used for format validation |
+| `BATCH_SCHEDULE_TIME` | `01:00` | Daily execution time in 24-hour `HH:mm` format |
+| `BATCH_RUN_ON_STARTUP` | `true` | Run once immediately when the container starts |
+| `BATCH_ARCHIVE_REMOVE_SOURCE` | `true` | Move source files into archive instead of copying |
+
+### Integration test HOWTO
+
+From the repository root, run:
+
+```bash
+bash scripts/integration-test-batch.sh
+```
+
+The script builds and starts the Compose project, copies `batch/access-log-sample.xml` into `batch/input`, waits for PostgreSQL and the API, uploads and lists a test document through the public API, verifies that the sample produced exactly one database row, prints the row, and verifies archiving. The sample row remains available for database demonstration. It exits nonzero and prints relevant logs if a check fails. It does not delete Docker volumes or unrelated database rows.
+
+For a manual walkthrough, inspect service status and batch logs:
+
+```bash
+docker compose ps
+docker compose logs batch
+```
+
+The batch service automatically creates `AccessLogEntries`, processes `batch/input/access-log-*.xml` once at startup, and archives the files. It also automatically records real API requests as `SourceFile = 'api-live'`. Query persisted rows:
+
+```bash
+docker compose exec postgres psql -U paperless -d paperless -c 'SELECT "SourceSystem", "LogTimestampUtc", "UserName", "Action", "Resource", "StatusCode", "IpAddress", "SourceFile" FROM "AccessLogEntries" ORDER BY "LogTimestampUtc";'
+
+docker compose exec postgres psql -U paperless -d paperless -c 'SELECT COUNT(*) AS imported_entries FROM "AccessLogEntries";'
+```
+
+Verify archiving:
+
+```bash
+docker compose exec batch sh -c 'ls -la /app/batch/input; ls -la /app/batch/archive'
+```
+
+The integration-test row count is one entry from `access-log-sample.xml`. To test another external XML file, copy it into `/app/batch/input` and restart the batch container:
+
+```bash
+docker compose restart batch
+docker compose logs -f batch
+```
+
+### Ready system-status button and access-log view
+
+Every page in the navbar has a **Ready** button. It opens a live diagnostics panel for PostgreSQL, RabbitMQ, Elasticsearch, Silo object storage, and the XML batch database table. A green result means the check succeeded; an exclamation mark includes the exact HTTP or connection error. The panel also shows the last application diagnostic entries. Use **Refresh** to run all checks again.
+
+The XML batch card links to **Access Logs**. This read-only UI at <http://localhost/pages/access-logs.html> shows persisted `AccessLogEntries`, including timestamp, source system, user, action, resource, HTTP status, IP address, source file, and import time. Entries can be searched and filtered by status code.
