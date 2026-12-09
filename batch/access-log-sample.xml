@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessLogs sourceSystem="external-access-gateway">
+  <entry>
+    <timestampUtc>2026-12-09T01:00:00Z</timestampUtc>
+    <user>batch-service-account</user>
+    <action>DOCUMENT_DOWNLOAD</action>
+    <resource>/api/documents/file</resource>
+    <statusCode>200</statusCode>
+  </entry>
+</accessLogs>

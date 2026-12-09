@@ -4,3 +4,12 @@
 TestResults/
 *.user
 *.suo
+
+# Generated batch files.
+/batch/archive/*
+/batch/input/*.xml
+!/batch/input/access-log-sample.xml
+
+# Final submission and mobile dependencies.
+mobile/node_modules/
+mobile/.expo/

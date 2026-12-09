@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#3d7347">
+    <title>Access Logs - Paperless</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/access-logs.css">
+</head>
+<body>
+    <header class="workspace-header">
+        <div class="container shell-bar">
+            <div class="brand-cluster">
+                <div class="brand-mark">P</div>
+                <div class="brand-copy">
+                    <span class="eyebrow">workspace</span>
+                    <strong>Paperless</strong>
+                </div>
+            </div>
+            <nav class="nav-pills" aria-label="Main navigation">
+                <a href="../index.html">Overview</a>
+                <a href="upload.html">Upload</a>
+                <a href="documents.html">Documents</a>
+                <a href="collections.html">Collections</a>
+                <a href="access-logs.html" class="active">Access Logs</a>
+            </nav>
+            <div class="top-actions">
+                <button class="status-pill" type="button"><span class="status-dot"></span>Ready</button>
+                <a href="upload.html" class="mini-cta">New Doc</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container access-log-page">
+            <div class="page-header access-log-heading">
+                <div>
+                    <span class="eyebrow">scheduled XML batch</span>
+                    <h1>Access Logs</h1>
+                    <p id="accessLogSummary">Loading persisted entries…</p>
+                </div>
+                <button id="refreshAccessLogs" class="btn btn-secondary" type="button">Refresh</button>
+            </div>
+
+            <div class="access-log-toolbar">
+                <label class="access-log-search">
+                    <span>Search</span>
+                    <input id="accessLogSearch" type="search" placeholder="User, action, system, file…">
+                </label>
+                <label>
+                    <span>Status</span>
+                    <select id="accessLogStatus">
+                        <option value="">All status codes</option>
+                        <option value="200">200 · Success</option>
+                        <option value="401">401 · Unauthorized</option>
+                        <option value="403">403 · Forbidden</option>
+                        <option value="404">404 · Not found</option>
+                        <option value="500">500 · Server error</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="access-log-table-shell">
+                <div class="access-log-table-wrap">
+                    <table class="access-log-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Source</th>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Resource</th>
+                                <th>Status</th>
+                                <th>IP</th>
+                                <th>XML File</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accessLogRows">
+                            <tr><td colspan="8" class="access-log-loading">Loading entries…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/api-client.js"></script>
+    <script src="../js/access-logs.js"></script>
+    <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js").catch(() => {});</script>
+    <script src="../js/ready-ui.js?v=20261209"></script>
+</body>
+</html>
